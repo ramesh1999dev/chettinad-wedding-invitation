@@ -11,11 +11,6 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  async rewrites() {
-    return {
-      beforeFiles: [{ source: "/", destination: "/template-4.html" }],
-    };
-  },
   async headers() {
     return [
       {

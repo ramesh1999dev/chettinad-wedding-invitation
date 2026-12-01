@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 const events = [
   {
@@ -42,6 +42,49 @@ const events = [
   },
 ];
 
+const galleryImages = [
+  {
+    src: "/reference-media/f571170616b7.jpg",
+    alt: "The couple exchanging wedding garlands at the ancestral home",
+    caption: "A promise beneath the carved gateway",
+  },
+  {
+    src: "/reference-media/2cdcfcfb7965.jpg",
+    alt: "Karthikeyan and Aishwarya together in traditional wedding attire",
+    caption: "Together at the ancestral home",
+  },
+  {
+    src: "/reference-media/d5f84d2a7ebc.jpg",
+    alt: "A Chettinad heritage mansion prepared for the wedding",
+    caption: "The Aayiram Jannal Veedu",
+  },
+  {
+    src: "/reference-media/b40453a03f14.jpg",
+    alt: "A groom in traditional white wedding attire",
+    caption: "The groom",
+  },
+  {
+    src: "/reference-media/c46051a5537e.jpg",
+    alt: "A bride wearing a red silk sari and traditional gold jewelry",
+    caption: "The bride",
+  },
+  {
+    src: "/reference-media/a0224aa955f6.jpg",
+    alt: "A wedding couple sharing a moment at their heritage venue",
+    caption: "A moment together",
+  },
+  {
+    src: "/reference-media/e2ab1213f28b.jpg",
+    alt: "Carved beams and wedding garlands inside the Chettinad mansion",
+    caption: "Details from the heritage home",
+  },
+  {
+    src: "/reference-media/d19528ad6d2d.jpg",
+    alt: "The mansion courtyard illuminated by traditional lamps at dusk",
+    caption: "Evening at the mansion",
+  },
+];
+
 const mapUrl = "https://maps.google.com/?q=Kanadukathan+Chettinad+Karaikudi";
 const weddingDate = new Date("2027-08-23T08:30:00+05:30").getTime();
 const navigation = [
@@ -79,6 +122,9 @@ export default function WeddingInvitation() {
   const [coverState, setCoverState] = useState<"closed" | "opening" | "open">("closed");
   const [menuOpen, setMenuOpen] = useState(false);
   const [countdown, setCountdown] = useState<Countdown | null>(null);
+  const [musicPlaying, setMusicPlaying] = useState(false);
+  const [musicError, setMusicError] = useState("");
+  const musicRef = useRef<HTMLAudioElement>(null);
 
   useEffect(() => {
     const updateCountdown = () => {
@@ -96,13 +142,50 @@ export default function WeddingInvitation() {
     return () => window.clearInterval(interval);
   }, []);
 
+  const playMusic = () => {
+    const audio = musicRef.current;
+    if (!audio) return;
+
+    setMusicError("");
+    void audio.play().then(() => setMusicPlaying(true)).catch(() => {
+      setMusicPlaying(false);
+      setMusicError("Music could not start. Please try again.");
+    });
+  };
+
+  const toggleMusic = () => {
+    const audio = musicRef.current;
+    if (!audio) return;
+
+    if (audio.paused) {
+      playMusic();
+      return;
+    }
+
+    audio.pause();
+    setMusicPlaying(false);
+  };
+
   const openInvitation = () => {
     setCoverState("opening");
+    playMusic();
     window.setTimeout(() => setCoverState("open"), 850);
   };
 
   return (
     <>
+      <audio
+        ref={musicRef}
+        src="/reference-media/theme.mp3"
+        loop
+        preload="none"
+        onPlay={() => setMusicPlaying(true)}
+        onPause={() => setMusicPlaying(false)}
+        onError={() => {
+          setMusicPlaying(false);
+          setMusicError("Music could not be loaded.");
+        }}
+      />
       <div
         className={`cover cover--${coverState}`}
         aria-hidden={coverState === "open"}
@@ -143,6 +226,17 @@ export default function WeddingInvitation() {
         aria-hidden={coverState !== "open"}
         inert={coverState !== "open"}
       >
+        <button
+          className="music-toggle"
+          type="button"
+          aria-label={`${musicPlaying ? "Pause" : "Play"} Tum Tum wedding music`}
+          aria-pressed={musicPlaying}
+          onClick={toggleMusic}
+        >
+          <span>{musicPlaying ? "Pause music" : "Play music"}</span>
+          <span className="music-toggle__track">Tum Tum</span>
+        </button>
+        {musicError ? <span className="sr-only" role="status">{musicError}</span> : null}
         <header className="site-header">
           <a className="brand" href="#home" aria-label="Karthikeyan and Aishwarya wedding home">
             <span>K · A</span>
@@ -268,13 +362,20 @@ export default function WeddingInvitation() {
           <section className="memories section" id="gallery">
             <SectionHeading eyebrow="Framed in the family verandah">Memories</SectionHeading>
             <div className="gallery-grid">
-              <figure className="gallery-grid__large">
-                <Image src="/couple-portrait.png" alt="Karthikeyan and Aishwarya together at their heritage wedding venue" fill sizes="(max-width: 760px) 100vw, 60vw" />
-              </figure>
-              <figure className="gallery-grid__small">
-                <Image src="/chettinad-courtyard.png" alt="The ancestral courtyard dressed for the wedding celebration" fill sizes="(max-width: 760px) 100vw, 35vw" />
-              </figure>
-              <p className="gallery-caption">Join us at the courtyard</p>
+              {galleryImages.map((image, index) => (
+                <figure
+                  className={`gallery-grid__item${index === 0 ? " gallery-grid__item--feature" : ""}`}
+                  key={image.src}
+                >
+                  <Image
+                    src={image.src}
+                    alt={image.alt}
+                    fill
+                    sizes="(max-width: 760px) 50vw, 25vw"
+                  />
+                  <figcaption>{image.caption}</figcaption>
+                </figure>
+              ))}
             </div>
           </section>
 
