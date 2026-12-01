@@ -1,5 +1,5 @@
-import WeddingInvitation from "@/components/wedding-invitation";
+import { redirect } from "next/navigation";
 
 export default function Home() {
-  return <WeddingInvitation />;
+  redirect("/template-4.html");
 }
