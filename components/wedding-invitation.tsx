@@ -124,7 +124,16 @@ export default function WeddingInvitation() {
   const [countdown, setCountdown] = useState<Countdown | null>(null);
   const [musicPlaying, setMusicPlaying] = useState(false);
   const [musicError, setMusicError] = useState("");
+  const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
   const musicRef = useRef<HTMLAudioElement>(null);
+  const lightboxRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = lightboxRef.current;
+    if (selectedImageIndex !== null && dialog && !dialog.open) {
+      dialog.showModal();
+    }
+  }, [selectedImageIndex]);
 
   useEffect(() => {
     const updateCountdown = () => {
@@ -299,6 +308,9 @@ export default function WeddingInvitation() {
               <div className="couple__profiles">
                 <article className="profile-card">
                   <span className="profile-card__role">The Groom</span>
+                  <div className="profile-card__portrait">
+                    <Image src="/reference-media/a0224aa955f6.jpg" alt="Karthikeyan in traditional wedding attire" fill sizes="96px" />
+                  </div>
                   <h3>Karthikeyan</h3>
                   <p className="profile-card__label">Son of</p>
                   <p>Mr. Subramanian Pillai<br /><span>&amp;</span><br />Mrs. Meenakshi Subramanian</p>
@@ -306,6 +318,9 @@ export default function WeddingInvitation() {
                 <Ornament />
                 <article className="profile-card">
                   <span className="profile-card__role">The Bride</span>
+                  <div className="profile-card__portrait">
+                    <Image src="/reference-media/b40453a03f14.jpg" alt="Aishwarya in a red silk sari and traditional gold jewelry" fill sizes="96px" />
+                  </div>
                   <h3>Aishwarya</h3>
                   <p className="profile-card__label">Daughter of</p>
                   <p>Mr. Ramanathan Chettiar<br /><span>&amp;</span><br />Mrs. Lakshmi Ramanathan</p>
@@ -367,12 +382,19 @@ export default function WeddingInvitation() {
                   className={`gallery-grid__item${index === 0 ? " gallery-grid__item--feature" : ""}`}
                   key={image.src}
                 >
-                  <Image
-                    src={image.src}
-                    alt={image.alt}
-                    fill
-                    sizes="(max-width: 760px) 50vw, 25vw"
-                  />
+                  <button
+                    className="gallery-grid__button"
+                    type="button"
+                    aria-label={`Open ${image.caption}`}
+                    onClick={() => setSelectedImageIndex(index)}
+                  >
+                    <Image
+                      src={image.src}
+                      alt={image.alt}
+                      fill
+                      sizes="(max-width: 760px) 50vw, 25vw"
+                    />
+                  </button>
                   <figcaption>{image.caption}</figcaption>
                 </figure>
               ))}
@@ -429,6 +451,63 @@ export default function WeddingInvitation() {
           <span>23 · 08 · 2027</span>
           <small>Wedding Invitation</small>
         </footer>
+
+        {selectedImageIndex !== null ? (
+          <dialog
+            ref={lightboxRef}
+            className="lightbox"
+            aria-labelledby="lightbox-caption"
+            onClose={() => setSelectedImageIndex(null)}
+            onClick={(event) => {
+              if (event.target === event.currentTarget) setSelectedImageIndex(null);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "ArrowRight") {
+                setSelectedImageIndex((selectedImageIndex + 1) % galleryImages.length);
+              }
+              if (event.key === "ArrowLeft") {
+                setSelectedImageIndex((selectedImageIndex - 1 + galleryImages.length) % galleryImages.length);
+              }
+            }}
+          >
+            <button
+              className="lightbox__close"
+              type="button"
+              aria-label="Close photograph"
+              onClick={() => setSelectedImageIndex(null)}
+            >
+              Close
+            </button>
+            <button
+              className="lightbox__previous"
+              type="button"
+              aria-label="Previous photograph"
+              onClick={() => setSelectedImageIndex((selectedImageIndex - 1 + galleryImages.length) % galleryImages.length)}
+            >
+              <span aria-hidden="true">‹</span>
+            </button>
+            <div className="lightbox__image-wrap">
+              <Image
+                src={galleryImages[selectedImageIndex].src}
+                alt={galleryImages[selectedImageIndex].alt}
+                fill
+                sizes="(max-width: 760px) 92vw, 78vw"
+                priority
+              />
+            </div>
+            <p className="lightbox__caption" id="lightbox-caption">
+              {galleryImages[selectedImageIndex].caption}
+            </p>
+            <button
+              className="lightbox__next"
+              type="button"
+              aria-label="Next photograph"
+              onClick={() => setSelectedImageIndex((selectedImageIndex + 1) % galleryImages.length)}
+            >
+              <span aria-hidden="true">›</span>
+            </button>
+          </dialog>
+        ) : null}
       </div>
     </>
   );
